@@ -15,6 +15,12 @@ const props = defineProps({
   orientacoes: Object
 })
 
+ const patentesRegistrosValidos = computed(() => {
+    return (props.patentes || []).filter(patente => 
+      patente['DETALHAMENTO-DA-PATENTE']?.['REGISTRO-OU-PATENTE']?.['CODIGO-DO-REGISTRO-OU-PATENTE']
+    )
+  })
+
 const quantitativos = computed(() => {
   // Após o _post_process_resume_data do backend, GRADUACAO/MESTRADO/etc.
   // são movidos para 'outras_formacoes_academicas' e POS-DOUTORADO para 'pos_doutorados'.
@@ -22,13 +28,13 @@ const quantitativos = computed(() => {
   const outrasFormacoes = toArray(props.formacao?.outras_formacoes_academicas)
   const posDoutorados  = toArray(props.formacao?.pos_doutorados)
 
-  const graduacoes       = outrasFormacoes.filter(f => f['NIVEL'] === '1' || f['TIPO-GRADUACAO'] !== undefined || 'CODIGO-CURSO' in f && f['NIVEL'] === '1').length
+  const graduacoes = outrasFormacoes.filter(f => f['NIVEL'] === '1' || f['TIPO-GRADUACAO'] !== undefined || 'CODIGO-CURSO' in f && f['NIVEL'] === '1').length
                         || toArray(props.formacao?.['GRADUACAO']).length
-  const especializacoes  = outrasFormacoes.filter(f => f['NIVEL'] === '2').length
+  const especializacoes = outrasFormacoes.filter(f => f['NIVEL'] === '2').length
                         || toArray(props.formacao?.['ESPECIALIZACAO']).length
-  const mestrados        = outrasFormacoes.filter(f => f['NIVEL'] === '3').length
+  const mestrados = outrasFormacoes.filter(f => f['NIVEL'] === '3').length
                         || toArray(props.formacao?.['MESTRADO']).length
-  const doutorados       = outrasFormacoes.filter(f => f['NIVEL'] === '4').length
+  const doutorados = outrasFormacoes.filter(f => f['NIVEL'] === '4').length
                         || toArray(props.formacao?.['DOUTORADO']).length
 
   return {
@@ -40,7 +46,7 @@ const quantitativos = computed(() => {
     artigos: props.artigos.length,
     trabalhosAnais: props.trabalhosAnais.length,
     capitulosLivros: props.capitulosLivros.length,
-    patentes: props.patentes.length,
+    patentes: patentesRegistrosValidos.value.length,
     premios: props.premios.length,
     orientacoesDoutorado: (props.orientacoes?.doutoradoConcluido?.length || 0) + (props.orientacoes?.doutoradoAndamento?.length || 0),
     orientacoesMestrado: (props.orientacoes?.mestradoConcluido?.length || 0) + (props.orientacoes?.mestradoAndamento?.length || 0),
