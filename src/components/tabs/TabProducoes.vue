@@ -25,6 +25,12 @@ const trabalhosSorted = computed(() =>
 const patentesSorted = computed(() =>
   sortByAno(props.patentes, p => p['DADOS-BASICOS-DA-PATENTE']?.['ANO-DESENVOLVIMENTO'])
 )
+
+const patentesRegistrosValidos = computed(() => {
+  return patentesSorted.value.filter(patente =>
+    patente['DETALHAMENTO-DA-PATENTE']?.['REGISTRO-OU-PATENTE']?.['CODIGO-DO-REGISTRO-OU-PATENTE']
+  )
+})
 </script>
 
 <template>
@@ -86,13 +92,13 @@ const patentesSorted = computed(() =>
     </section>
 
     <!-- Patentes e Registros -->
-    <section v-if="patentes.length">
+    <section v-if="patentesRegistrosValidos.length">
       <div class="flex items-center justify-between mb-4 border-t pt-6">
         <h3 class="text-lg font-bold flex items-center gap-2"><FileText class="text-purple-500" :size="20"/> Patentes e Registros</h3>
-        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold">{{ patentes.length }} registros</span>
+        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold">{{ patentesRegistrosValidos.length }} registros</span>
       </div>
       <div class="space-y-4 max-h-[400px] overflow-y-auto pr-2 scrollbar-thin">
-        <div v-for="(patente, idx) in patentesSorted" :key="idx" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm">
+        <div v-for="(patente, idx) in patentesRegistrosValidos" :key="idx" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm">
           <h4 class="font-bold text-slate-800 mb-2">{{ patente['DADOS-BASICOS-DA-PATENTE']?.['TITULO'] || 'Sem título' }}</h4>
           <div class="flex flex-wrap items-center gap-2 text-slate-600 mb-1">
             <span class="bg-purple-50 px-2 py-1 rounded font-medium text-purple-700">{{ patente['DADOS-BASICOS-DA-PATENTE']?.['TIPO-PATENTE'] || 'Patente' }}</span>
